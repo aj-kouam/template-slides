@@ -1,5 +1,5 @@
 % =====================================================================
-%  beamerthemeAtelier.sty  v0.2 — identité visuelle d'Anne Josiane
+%  beamerthemeAtelier.sty  v0.3 — identité visuelle d'Anne Josiane
 %  Slides scientifiques, conférences et formations.
 %  Compiler avec XeLaTeX ou LuaLaTeX (fontspec), deux passes.
 %
@@ -21,7 +21,7 @@
 %  Voir README.md pour toutes les commandes.
 % =====================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthemeAtelier}[2026/12/10 v0.2 Atelier Beamer theme]
+\ProvidesPackage{beamerthemeAtelier}[2026/12/10 v0.3 Atelier Beamer theme]
 
 \RequirePackage{iftex}
 \ifPDFTeX
@@ -237,20 +237,19 @@
 \def\atl@tmp{center}
 \ifx\atl@titles\atl@tmp
 \setbeamertemplate{frametitle}{%
-  \vspace*{0.04\paperheight}%
-  \begin{center}
+  \vspace*{0.022\paperheight}%
+  {\centering
     \begin{minipage}{0.8\paperwidth}\centering
       \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle
-      \ifx\insertframesubtitle\@empty\else\par\vspace{0.1em}
+      \ifx\insertframesubtitle\@empty\else\par\vspace{0.05em}
         {\normalsize\mdseries\color{atlGrey}\insertframesubtitle}\fi\par
-      \vspace{0.35em}
+      \nointerlineskip\vspace{0.32em}
       \tikz\shade[left color=atlMain,right color=atlSecond,rounded corners=0.6pt]
-        (0,0) rectangle (1.6cm,0.07cm);
-    \end{minipage}
-  \end{center}\vspace{0.2em}}
+        (0,0) rectangle (1.6cm,0.06cm);
+    \end{minipage}\par}\vspace{0.45em}}
 \else
 \setbeamertemplate{frametitle}{%
-  \vspace*{0.045\paperheight}%
+  \vspace*{0.03\paperheight}%
   \begin{minipage}[t]{0.86\paperwidth}
     \tikz[overlay]\fill[atlMain] (-0.32cm,-0.12cm) rectangle (-0.22cm,0.48cm);%
     \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle
@@ -259,31 +258,49 @@
   \end{minipage}\par\vspace{0.8em}}
 \fi
 
+% Pied de page v0.3 : pas de titre ni d'auteur. À gauche, les références
+% de la slide (\source{...}) ; à droite, quelques ondes et « n / total ».
+% \footerwavesfalse / \footerwavestrue : masquer ou afficher les ondes.
+\newif\iffooterwaves \footerwavestrue
+\def\atl@sourcey{0.022\paperheight}
+\newcommand{\setsourceheight}[1]{\gdef\atl@sourcey{#1}}
+\newcommand{\atl@footwaves}{%
+  \fill[atlMain!16] (0.52\paperwidth,0) .. controls (0.70\paperwidth,0) and
+      (0.78\paperwidth,0.052\paperheight) .. (0.88\paperwidth,0.046\paperheight)
+      .. controls (0.95\paperwidth,0.042\paperheight) and (0.99\paperwidth,0.05\paperheight) ..
+      (\paperwidth,0.052\paperheight) -- (\paperwidth,0) -- cycle;
+  \foreach \i in {1,...,4}{
+    \pgfmathsetmacro{\atl@o}{0.9*(1-(\i-1)/4.5)}
+    \draw[atlMain,line width={0.7pt+0.5pt*(4-\i)/4},opacity=\atl@o]
+      (0.52\paperwidth+0.02\paperwidth*\i,0)
+      .. controls (0.70\paperwidth+0.01\paperwidth*\i,0.004\paperheight*\i) and
+                  (0.78\paperwidth,0.052\paperheight+0.011\paperheight*\i) ..
+      (0.88\paperwidth,0.046\paperheight+0.010\paperheight*\i)
+      .. controls (0.95\paperwidth,0.042\paperheight+0.009\paperheight*\i) and
+                  (0.99\paperwidth,0.05\paperheight+0.010\paperheight*\i) ..
+      (1.02\paperwidth,0.052\paperheight+0.011\paperheight*\i);}}
 \setbeamertemplate{footline}{%
-  \ifatl@rouge\def\atl@fy{0.07\paperheight}\else\def\atl@fy{0.03\paperheight}\fi
   \begin{tikzpicture}[remember picture,overlay]
-    \ifx\atl@footerlogofile\@empty
-      \node[anchor=south west,text=atlGrey,font=\tiny,inner sep=0pt] (ft)
-        at ([xshift=0.055\paperwidth,yshift=\atl@fy]current page.south west)
-        {\insertshorttitle\ifx\insertshortauthor\@empty\else{} · \insertshortauthor\fi};
-    \else
-      \node[anchor=south west,inner sep=0pt] (fl)
-        at ([xshift=0.055\paperwidth,yshift=\atl@fy]current page.south west)
-        {\atl@includelogo[height=0.038\paperheight]{\atl@footerlogofile}};
-      \node[anchor=base west,text=atlGrey,font=\tiny,inner sep=0pt]
-        at ([xshift=0.9em]fl.base east)
-        {\insertshorttitle\ifx\insertshortauthor\@empty\else{} · \insertshortauthor\fi};
+    \ifatl@rouge\else\iffooterwaves
+      \begin{scope}[shift={(current page.south west)}]\atl@footwaves\end{scope}\fi\fi
+    \ifx\atl@footerlogofile\@empty\else
+      \node[anchor=south west,inner sep=0pt]
+        at ([xshift=0.055\paperwidth,yshift=0.018\paperheight]current page.south west)
+        {\atl@includelogo[height=0.03\paperheight]{\atl@footerlogofile}};
     \fi
-    \ifatl@rouge
-      \node[anchor=south east,text=atlMain,font=\scriptsize\bfseries,inner sep=0pt]
-        at ([xshift=-0.055\paperwidth,yshift=\atl@fy]current page.south east)
-        {\insertframenumber};
-    \else
-      \node[anchor=south east,fill=atlLight,text=atlDark,font=\tiny\bfseries,
-        rounded rectangle,inner xsep=5pt,inner ysep=2.5pt]
-        at ([xshift=-0.045\paperwidth,yshift=0.022\paperheight]current page.south east)
-        {\insertframenumber};
-    \fi
+    \node[anchor=south east,text=atlDark,font=\tiny\bfseries,inner sep=0pt]
+      at ([xshift=-0.045\paperwidth,yshift=0.016\paperheight]current page.south east)
+      {\insertframenumber\,{\mdseries\color{atlGrey}/\,\inserttotalframenumber}};
+  \end{tikzpicture}}
+
+% Références de la slide, en bas à gauche : \source{Auteur (année). Titre. Revue.}
+\providecommand{\source}{}
+\renewcommand{\source}[1]{%
+  \ifx\atl@footerlogofile\@empty\def\atl@srcx{0.055\paperwidth}\else\def\atl@srcx{0.15\paperwidth}\fi
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,text width=0.52\paperwidth,align=flush left,
+      font=\fontsize{5.5}{6.5}\selectfont,text=atlGrey,inner sep=0pt]
+      at ([xshift=\atl@srcx,yshift=\atl@sourcey]current page.south west) {#1};
   \end{tikzpicture}}
 
 % ---------------------------------------------------------------------

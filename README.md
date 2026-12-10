@@ -1,6 +1,6 @@
 # template-slides
 
-Thème LaTeX Beamer « Atelier » (v0.2) et skills Claude associés.
+Thème LaTeX Beamer « Atelier » (v0.3) et skills Claude associés.
 
 Thème LaTeX Beamer 16:9 qui sert d'identité visuelle pour les slides : formations, conférences et présentations scientifiques. La rigueur vient de la référence BIFOLD/TU Berlin (police, structure). Le style vient des slides Keynote d'Anne Josiane : titres qui mélangent une graisse fine et une graisse grasse, cartes arrondies, sous-titres colorés et filets verticaux.
 
@@ -69,5 +69,10 @@ XeLaTeX ou LuaLaTeX, deux passes : `latexmk -xelatex exemple.tex`
 | `\atelierTables` + `\headrow` + `\hd{..}` | tableaux légers (en-tête teinté, lignes alternées) |
 | `\setlogo{..}`, `\nologo`, `\setfooterlogo{..}`, `\addtitlelogo{..}` | logos |
 | `\event{..}` | événement sur la page de titre |
+| `\source{..}` | références de la slide, en petit, en bas à gauche |
+| `\footerwavesfalse` / `\footerwavestrue` | masquer ou afficher les ondes du pied de page (lilas) |
+| `\setsourceheight{0.068\paperheight}` | remonter les références (par exemple au-dessus d'une frise) |
+
+Pied de page (v0.3) : ni titre ni auteur. Les références de la slide à gauche, et à droite « n / total » ; en lilas, sur quelques ondes. Le filet dégradé est collé sous le titre pour laisser plus de place au contenu.
 
 Couleurs : `atlDark`, `atlMain`, `atlLight`, `atlAccent`, `atlSecond`, `atlCard`, `atlGrey`.
