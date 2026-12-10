@@ -1,0 +1,151 @@
+% Exemple du thème Atelier v0.2
+% Compilation :   latexmk -xelatex exemple.tex
+% Variante rouge : changer style=lilas en style=rouge ci-dessous
+\providecommand{\atlstyle}{lilas}
+\documentclass[aspectratio=169,xcolor=table,12pt]{beamer}
+\usepackage[french]{babel}
+\usetheme[style=\atlstyle, logo=inria]{Atelier}
+% Hors contexte Inria :  \usetheme[style=lilas, logo=none]{Atelier}
+% \addtitlelogo{logos/partenaire}   % logos partenaires sur la page de titre
+
+\title{Comprendre l'intelligence artificielle}
+\subtitle{Des fondamentaux aux usages responsables en entreprise}
+\author[A. J. Kouam]{Anne Josiane Kouam}
+\institute{Inria}
+\event{Formation interne}
+\date{2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{\light{La formation en} 7 modules}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{enumerate}
+        \item Une brève histoire de l'IA
+        \item Comment fonctionnent les LLM et les agents
+        \item L'IA dans l'entreprise
+        \item Panorama des outils
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{enumerate}\setcounter{enumi}{4}
+        \item Cas d'usage pratiques
+        \item Bien formuler ses demandes
+        \item IA responsable et \textbf{AI Act}
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\sectionslide[Module 2]{Comment fonctionne un LLM ?}
+
+\begin{frame}{\light{Un LLM} prédit le mot suivant}
+  Un grand modèle de langage (LLM) génère du texte :
+  \begin{itemize}
+    \item \textbf{fluide} et grammaticalement correct ;
+    \item \textbf{plausible}, mais pas toujours \alert{exact} ;
+    \item appris sur d'immenses quantités de textes.
+  \end{itemize}
+  \keypoint{Plausible ne veut pas dire vrai : il faut \textbf{vérifier} les réponses.}
+  \takeaway{Un LLM ne « sait » pas : il calcule la suite de texte la plus probable.}
+\end{frame}
+
+\begin{frame}{\light{De la question à la réponse :} le pipeline}
+  \centering
+  \workflow[step 3/.style=wfhl]{Votre question, Découpage en tokens, Modèle (LLM), Réponse générée}
+  \par\bigskip
+  \begin{tikzpicture}
+    \node[wf,wfdim] (a) {Documents};
+    \node[wf,right=12mm of a,wfacc] (b) {Recherche\\(RAG)};
+    \node[wf,right=12mm of b] (c) {Réponse sourcée};
+    \draw[wfarrow] (a) -- (b); \draw[wfarrow] (b) -- (c);
+    \node[wfnote,below=2mm of b] {ajoute du contexte fiable};
+  \end{tikzpicture}
+  \raggedright
+  \keypoint{Le modèle ne fait que l'étape 3 ; le reste, c'est l'outil autour.}
+\end{frame}
+
+\begin{frame}{\light{Panorama des} outils}
+  \centering
+  \atelierTables
+  \begin{tabular}{l l l}
+    \headrow \hd{Outil} & \hd{Éditeur} & \hd{Point fort} \\
+    ChatGPT & OpenAI & Polyvalence \\
+    Copilot & Microsoft & Intégration Office \\
+    Gemini & Google & Intégration Workspace \\
+    Perplexity & Perplexity AI & Recherche sourcée \\
+  \end{tabular}
+  \par\bigskip\raggedright
+  \keypoint{Le choix dépend surtout de l'environnement de travail.}
+\end{frame}
+
+\begin{frame}{\light{L'IA en entreprise :} quelques chiffres}
+  \centering
+  \metric{78\,\%}{des entreprises utilisent l'IA\\(exemple fictif)}\hfill
+  \metric{×\,2,7}{gain mesuré sur une tâche\\(exemple fictif)}\hfill
+  \metric{1 / 4000}{erreurs détectées\\(exemple fictif)}
+  \par\bigskip\raggedright
+  \takeaway{Chiffres d'illustration : à remplacer par des sources vérifiées.}
+\end{frame}
+
+\begin{frame}{\light{Questions de recherche et} métriques}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \heading{Questions}
+      \begin{itemize}
+        \item Les LLM sont-ils fiables ?
+        \item Comment mesurer leur apport ?
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.02\textwidth}
+      \tikz\draw[atlMain,line width=1pt](0,0)--(0,3cm);
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \heading{Métriques}
+      \begin{itemize}
+        \item Exactitude des réponses
+        \item Temps gagné
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \outlinebox{Un encadré coloré pour les \textbf{messages principaux} d'une slide de résultats.}
+\end{frame}
+
+\begin{frame}{\light{Pour} résumer}
+  \centering
+  \card{Les LLM génèrent du texte \textbf{plausible}, pas forcément \textbf{vrai}.}\hfill
+  \card{Choisir l'outil selon \textbf{l'environnement} de travail.}
+  \par\medskip
+  \card{Ne jamais y mettre de \textbf{données confidentielles}.}\hfill
+  \card{L'\textbf{AI Act} encadre les usages à risque.}
+\end{frame}
+
+\begin{frame}{\light{Blocs et} code}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Définition}
+        Un \textbf{agent} est un LLM qui peut utiliser des outils et enchaîner des actions.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Attention}
+        Ne jamais saisir de données confidentielles dans un outil public.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \texttt{prompt = "Résume ce document en 3 points"}
+\end{frame}
+
+\begin{frame}{Merci !}
+  \centering\Large\light{Des questions ?}
+  \par\vfill\raggedright\small
+  \heading{Référence}
+  Vaswani et al., \emph{Attention Is All You Need}, NeurIPS, 2017.
+  \vspace{1.2cm}
+\end{frame}
+
+\end{document}

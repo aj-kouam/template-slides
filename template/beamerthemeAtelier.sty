@@ -1,0 +1,408 @@
+% =====================================================================
+%  beamerthemeAtelier.sty  v0.2 — identité visuelle d'Anne Josiane
+%  Slides scientifiques, conférences et formations.
+%  Compiler avec XeLaTeX ou LuaLaTeX (fontspec), deux passes.
+%
+%    \documentclass[aspectratio=169,xcolor=table,12pt]{beamer}
+%    \usetheme[style=lilas]{Atelier}      % ou style=rouge
+%
+%  Options :
+%    style   = lilas (défaut) | rouge
+%              lilas : lilas + violet profond, accent orange, motif
+%                      « constellation » (réseau de neurones), logo noir
+%              rouge : rouge Inria + anthracite, motif « ondes »
+%                      (rappel du trait du logo), logo rouge
+%    logo    = inria (défaut : noir en lilas, rouge en rouge)
+%              | inria-noir | inria-rouge | inria-blanc | none | <fichier>
+%    footlogo= true (défaut) | false   petit logo en bas des slides
+%    font    = auto (défaut) | syntax | sourcesans | inria | fira
+%    titles  = center (défaut lilas) | left (défaut rouge)
+%
+%  Voir README.md pour toutes les commandes.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeAtelier}[2026/12/10 v0.2 Atelier Beamer theme]
+
+\RequirePackage{iftex}
+\ifPDFTeX
+  \PackageError{beamerthemeAtelier}{Ce thème doit être compilé avec XeLaTeX ou LuaLaTeX}
+  {Utilisez : latexmk -xelatex fichier.tex (ou -lualatex).}
+\fi
+\RequirePackage{pgfopts}
+\RequirePackage{tikz}
+\usetikzlibrary{calc,arrows.meta,positioning,shapes.misc}
+\RequirePackage{fontspec}
+\RequirePackage{booktabs}
+\RequirePackage{setspace}
+
+% ---------------------------------------------------------------------
+%  Options
+% ---------------------------------------------------------------------
+\def\atl@style{lilas}
+\def\atl@logo{inria}
+\def\atl@font{auto}
+\def\atl@titles{}
+\newif\ifatl@footlogo \atl@footlogotrue
+\pgfkeys{/atelier/.cd,
+  style/.store in=\atl@style,
+  logo/.store in=\atl@logo,
+  font/.store in=\atl@font,
+  titles/.store in=\atl@titles,
+  footlogo/.is if=atl@footlogo}
+\ProcessPgfPackageOptions{/atelier}
+
+\newif\ifatl@rouge
+\def\atl@tmp{rouge}\ifx\atl@style\atl@tmp \atl@rougetrue \fi
+\ifx\atl@titles\@empty
+  \ifatl@rouge\def\atl@titles{left}\else\def\atl@titles{center}\fi
+\fi
+
+% ---------------------------------------------------------------------
+%  Couleurs
+%   atlDark   titres            atlMain  couleur signature
+%   atlLight  fonds teintés     atlAccent emphase (\alert, \keypoint)
+%   atlCard   cartes            atlGrey  texte secondaire
+% ---------------------------------------------------------------------
+\ifatl@rouge
+  \definecolor{atlDark}{HTML}{2B2E35}
+  \definecolor{atlMain}{HTML}{E53516}
+  \definecolor{atlLight}{HTML}{FCE6E0}
+  \definecolor{atlAccent}{HTML}{E53516}
+  \definecolor{atlSecond}{HTML}{F2A03A}
+  \definecolor{atlCard}{HTML}{F1F1F3}
+\else
+  \definecolor{atlDark}{HTML}{3A2370}
+  \definecolor{atlMain}{HTML}{9B7FD4}
+  \definecolor{atlLight}{HTML}{EEE8F8}
+  \definecolor{atlAccent}{HTML}{EF7B22}
+  \definecolor{atlSecond}{HTML}{EF7B22}
+  \definecolor{atlCard}{HTML}{F2EFF8}
+\fi
+\definecolor{atlText}{HTML}{1E1E24}
+\definecolor{atlGrey}{HTML}{6B6F7A}
+
+% ---------------------------------------------------------------------
+%  Police : Syntax LT Std (police de la référence, commerciale) si elle
+%  est installée, sinon Source Sans (libre, TeX Live) ; graisse Light
+%  disponible via \light{...} pour les titres « fin + gras ».
+% ---------------------------------------------------------------------
+\def\atl@usesyntax{\setsansfont{Syntax LT Std}[BoldFont={Syntax LT Std Bold}]}
+\def\atl@usesourcesans{%
+  \IfFontExistsTF{SourceSansPro-Regular.otf}{%
+    \setsansfont{SourceSansPro}[Extension=.otf,UprightFont=*-Regular,
+      BoldFont=*-Semibold,ItalicFont=*-RegularIt,BoldItalicFont=*-SemiboldIt,
+      FontFace={l}{n}{*-Light},FontFace={l}{it}{*-LightIt}]}{%
+  \IfFontExistsTF{Source Sans 3}{\setsansfont{Source Sans 3}}{%
+  \IfFontExistsTF{Source Sans Pro}{\setsansfont{Source Sans Pro}}{%
+  \PackageWarning{beamerthemeAtelier}{Source Sans introuvable, police par défaut}}}}}
+\def\atl@useinria{%
+  \IfFontExistsTF{InriaSans-Regular.otf}{%
+    \setsansfont{InriaSans}[Extension=.otf,UprightFont=*-Regular,
+      BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,
+      FontFace={l}{n}{*-Light},FontFace={l}{it}{*-LightItalic}]}{\atl@usesourcesans}}
+\def\atl@usefira{\IfFontExistsTF{FiraSans-Regular.otf}{%
+    \setsansfont{FiraSans}[Extension=.otf,UprightFont=*-Regular,
+      BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic,
+      FontFace={l}{n}{*-Light},FontFace={l}{it}{*-LightItalic}]}{\atl@usesourcesans}}
+\def\atl@tmp{sourcesans}\ifx\atl@font\atl@tmp \atl@usesourcesans\fi
+\def\atl@tmp{inria}\ifx\atl@font\atl@tmp \atl@useinria\fi
+\def\atl@tmp{fira}\ifx\atl@font\atl@tmp \atl@usefira\fi
+\def\atl@tmp{syntax}\ifx\atl@font\atl@tmp
+  \IfFontExistsTF{Syntax LT Std}{\atl@usesyntax}{\atl@usesourcesans}\fi
+\def\atl@tmp{auto}\ifx\atl@font\atl@tmp
+  \IfFontExistsTF{Syntax LT Std}{\atl@usesyntax}{\atl@usesourcesans}\fi
+\IfFontExistsTF{FiraMono-Regular.otf}{\setmonofont{FiraMono}[Extension=.otf,
+  UprightFont=*-Regular,BoldFont=*-Bold,Scale=0.88]}{}
+\usefonttheme{professionalfonts}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\light}[1]{{\fontseries{l}\selectfont #1}}
+
+% ---------------------------------------------------------------------
+%  Logos
+% ---------------------------------------------------------------------
+\def\atl@logofile{}
+\def\atl@footerlogofile{}
+\def\atl@titlelogos{}
+\newcommand{\setlogo}[1]{\gdef\atl@logofile{#1}}
+\newcommand{\nologo}{\gdef\atl@logofile{}\gdef\atl@footerlogofile{}}
+\newcommand{\setfooterlogo}[1]{\gdef\atl@footerlogofile{#1}}
+\newcommand{\addtitlelogo}[1]{\g@addto@macro\atl@titlelogos{\atl@onelogo{#1}}}
+\def\atl@onelogo#1{\atl@includelogo[height=0.75cm]{#1}\hspace{1.2em}}
+\newcommand{\atl@includelogo}[2][]{\edef\atl@f{#2}\atl@@includelogo{#1}}
+\def\atl@@includelogo#1{%
+  \IfFileExists{\atl@f}{\includegraphics[#1]{\atl@f}}{%
+  \IfFileExists{\atl@f.pdf}{\includegraphics[#1]{\atl@f.pdf}}{%
+  \IfFileExists{\atl@f.png}{\includegraphics[#1]{\atl@f.png}}{%
+  \IfFileExists{\atl@f.jpg}{\includegraphics[#1]{\atl@f.jpg}}{%
+    \tikz\node[draw=atlGrey,dashed,rounded corners=2pt,text=atlGrey,
+      font=\tiny,inner sep=3pt]{logo manquant : \texttt{\atl@f}};}}}}}
+
+\def\atl@tmp{none}\ifx\atl@logo\atl@tmp\else
+  \def\atl@tmp{inria}\ifx\atl@logo\atl@tmp
+    \ifatl@rouge\setlogo{logos/inria-rouge}\else\setlogo{logos/inria-noir}\fi
+  \else
+    \def\atl@tmp{inria-noir}\ifx\atl@logo\atl@tmp\setlogo{logos/inria-noir}\else
+    \def\atl@tmp{inria-rouge}\ifx\atl@logo\atl@tmp\setlogo{logos/inria-rouge}\else
+    \def\atl@tmp{inria-blanc}\ifx\atl@logo\atl@tmp\setlogo{logos/inria-blanc}\else
+      \setlogo{\atl@logo}\fi\fi\fi
+  \fi
+  \ifatl@footlogo\setfooterlogo{\atl@logofile}\fi
+\fi
+
+\newcommand{\event}[1]{\gdef\atl@event{#1}}
+\def\atl@event{}
+
+% ---------------------------------------------------------------------
+%  Couleurs et polices Beamer
+% ---------------------------------------------------------------------
+\setbeamercolor{normal text}{fg=atlText,bg=white}
+\setbeamercolor{alerted text}{fg=atlAccent}
+\setbeamercolor{structure}{fg=atlDark}
+\setbeamercolor{frametitle}{fg=atlDark}
+\setbeamercolor{item}{fg=atlMain}
+\setbeamercolor{block title}{fg=atlDark,bg=atlLight}
+\setbeamercolor{block body}{fg=atlText,bg=atlCard}
+\setbeamercolor{block title alerted}{fg=white,bg=atlAccent}
+\setbeamercolor{block body alerted}{fg=atlText,bg=atlAccent!8}
+\setbeamercolor{block title example}{fg=white,bg=atlMain}
+\setbeamercolor{block body example}{fg=atlText,bg=atlLight}
+\setbeamercolor{bibliography entry author}{fg=atlText}
+\setbeamercolor{bibliography entry title}{fg=atlDark}
+\setbeamercolor{bibliography entry location}{fg=atlGrey}
+\setbeamercolor{bibliography entry note}{fg=atlGrey}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+\setbeamerfont{alerted text}{series=\bfseries}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\beamer@centeredfalse % contenu aligné en haut
+\setbeamertemplate{itemize item}{\raisebox{0.2em}{\tikz\fill[atlMain](0,0)circle(0.12em);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2em}{\tikz\draw[atlMain,line width=0.6pt](0,0)circle(0.1em);}}
+\setbeamertemplate{itemize subsubitem}{\raisebox{0.15em}{\tikz\fill[atlGrey](0,0)rectangle(0.16em,0.16em);}}
+\setbeamertemplate{enumerate item}{\textcolor{atlMain}{\textbf{\insertenumlabel}}}
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setlength{\leftmargini}{1.4em}
+\addtobeamertemplate{itemize/enumerate body begin}{}{\setlength{\itemsep}{0.35em}}
+\setbeamersize{text margin left=0.055\paperwidth,text margin right=0.055\paperwidth}
+
+% ---------------------------------------------------------------------
+%  Motifs graphiques
+%  Lilas : « constellation » — nœuds et liens, évoque un réseau de neurones.
+%  Rouge : « ondes » — faisceau de courbes, rappel du trait du logo Inria.
+% ---------------------------------------------------------------------
+% \atl@constellation{x}{y}{échelle}{opacité}   (coin bas-gauche du motif)
+\newcommand{\atl@constellation}[4]{%
+  \begin{scope}[shift={(#1,#2)},scale=#3]
+    \coordinate (c1) at (0.2,2.6); \coordinate (c2) at (1.1,3.3);
+    \coordinate (c3) at (1.6,2.1); \coordinate (c4) at (2.6,2.9);
+    \coordinate (c5) at (2.3,1.0); \coordinate (c6) at (3.4,1.8);
+    \coordinate (c7) at (3.7,3.5); \coordinate (c8) at (0.9,1.2);
+    \coordinate (c9) at (3.2,0.2); \coordinate (c10) at (4.3,2.6);
+    \begin{scope}[opacity=#4]
+    \foreach \a/\b in {c1/c2,c1/c3,c2/c3,c2/c4,c3/c4,c3/c5,c3/c8,c4/c6,c4/c7,
+                       c5/c6,c5/c8,c5/c9,c6/c10,c7/c10,c6/c9,c4/c10}
+      \draw[atlMain!70,line width=0.5pt] (\a) -- (\b);
+    \foreach \c/\r in {c1/0.07,c2/0.10,c5/0.09,c6/0.13,c7/0.07,c8/0.06,c9/0.07,c10/0.09}
+      \fill[atlMain] (\c) circle (\r);
+    \fill[atlAccent] (c3) circle (0.14);
+    \fill[atlDark] (c4) circle (0.11);
+    \end{scope}
+  \end{scope}}
+% \atl@waves{y0}{amplitude}{nombre}{opacité}
+\newcommand{\atl@waves}[4]{%
+  \foreach \i in {1,...,#3}{
+    \pgfmathsetmacro{\atl@o}{#4*(1-(\i-1)/#3)}
+    \draw[atlMain,line width={0.4pt+0.5pt*(#3-\i)/#3},opacity=\atl@o]
+      (-0.02\paperwidth,#1+0.012\paperheight*\i)
+      .. controls (0.30\paperwidth,#1+#2+0.02\paperheight*\i) and
+                  (0.55\paperwidth,#1-#2) ..
+      (0.78\paperwidth,#1+0.3*#2+0.008\paperheight*\i)
+      .. controls (0.90\paperwidth,#1+0.55*#2) and (0.97\paperwidth,#1+0.6*#2+0.01\paperheight*\i) ..
+      (1.02\paperwidth,#1+0.4*#2+0.014\paperheight*\i);}}
+
+% ---------------------------------------------------------------------
+%  Fond, en-tête, titre de frame, pied de page
+% ---------------------------------------------------------------------
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+    \ifatl@rouge
+      \atl@waves{0.012\paperheight}{0.022\paperheight}{3}{0.7}
+    \else
+      \atl@constellation{0.905\paperwidth}{0.835\paperheight}{0.28}{0.55}
+    \fi
+  \end{tikzpicture}}
+\setbeamertemplate{headline}{}
+
+\def\atl@tmp{center}
+\ifx\atl@titles\atl@tmp
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.04\paperheight}%
+  \begin{center}
+    \begin{minipage}{0.8\paperwidth}\centering
+      \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle
+      \ifx\insertframesubtitle\@empty\else\par\vspace{0.1em}
+        {\normalsize\mdseries\color{atlGrey}\insertframesubtitle}\fi\par
+      \vspace{0.35em}
+      \tikz\shade[left color=atlMain,right color=atlSecond,rounded corners=0.6pt]
+        (0,0) rectangle (1.6cm,0.07cm);
+    \end{minipage}
+  \end{center}\vspace{0.2em}}
+\else
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.045\paperheight}%
+  \begin{minipage}[t]{0.86\paperwidth}
+    \tikz[overlay]\fill[atlMain] (-0.32cm,-0.12cm) rectangle (-0.22cm,0.48cm);%
+    \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle
+    \ifx\insertframesubtitle\@empty\else\par\vspace{0.1em}
+      {\normalsize\mdseries\color{atlGrey}\insertframesubtitle}\fi
+  \end{minipage}\par\vspace{0.8em}}
+\fi
+
+\setbeamertemplate{footline}{%
+  \ifatl@rouge\def\atl@fy{0.07\paperheight}\else\def\atl@fy{0.03\paperheight}\fi
+  \begin{tikzpicture}[remember picture,overlay]
+    \ifx\atl@footerlogofile\@empty
+      \node[anchor=south west,text=atlGrey,font=\tiny,inner sep=0pt] (ft)
+        at ([xshift=0.055\paperwidth,yshift=\atl@fy]current page.south west)
+        {\insertshorttitle\ifx\insertshortauthor\@empty\else{} · \insertshortauthor\fi};
+    \else
+      \node[anchor=south west,inner sep=0pt] (fl)
+        at ([xshift=0.055\paperwidth,yshift=\atl@fy]current page.south west)
+        {\atl@includelogo[height=0.038\paperheight]{\atl@footerlogofile}};
+      \node[anchor=base west,text=atlGrey,font=\tiny,inner sep=0pt]
+        at ([xshift=0.9em]fl.base east)
+        {\insertshorttitle\ifx\insertshortauthor\@empty\else{} · \insertshortauthor\fi};
+    \fi
+    \ifatl@rouge
+      \node[anchor=south east,text=atlMain,font=\scriptsize\bfseries,inner sep=0pt]
+        at ([xshift=-0.055\paperwidth,yshift=\atl@fy]current page.south east)
+        {\insertframenumber};
+    \else
+      \node[anchor=south east,fill=atlLight,text=atlDark,font=\tiny\bfseries,
+        rounded rectangle,inner xsep=5pt,inner ysep=2.5pt]
+        at ([xshift=-0.045\paperwidth,yshift=0.022\paperheight]current page.south east)
+        {\insertframenumber};
+    \fi
+  \end{tikzpicture}}
+
+% ---------------------------------------------------------------------
+%  Page de titre  (\maketitle)
+% ---------------------------------------------------------------------
+\setbeamertemplate{title page}{%
+  \ifatl@rouge\def\atl@ttw{0.8\paperwidth}\def\atl@tly{0.30\paperheight}%
+  \else\def\atl@ttw{0.6\paperwidth}\def\atl@tly{0.07\paperheight}\fi
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+    \ifatl@rouge
+      \atl@waves{0.07\paperheight}{0.08\paperheight}{9}{0.9}
+    \else
+      \fill[atlLight] (0.64\paperwidth,0) -- (\paperwidth,0) -- (\paperwidth,\paperheight)
+        -- (0.80\paperwidth,\paperheight) .. controls (0.70\paperwidth,0.6\paperheight)
+        and (0.76\paperwidth,0.3\paperheight) .. cycle;
+      \atl@constellation{0.70\paperwidth}{0.22\paperheight}{0.95}{1}
+    \fi
+    \ifx\atl@logofile\@empty\else
+      \node[anchor=north west,inner sep=0pt] at (0.055\paperwidth,0.91\paperheight)
+        {\atl@includelogo[height=0.10\paperheight]{\atl@logofile}};\fi
+    \node[anchor=west,text width=\atl@ttw,align=flush left,inner sep=0pt]
+      (tt) at (0.055\paperwidth,0.56\paperheight) {%
+        {\usebeamerfont{title}\LARGE\bfseries\color{atlDark}\setstretch{1.05}\inserttitle\par}
+        \ifx\insertsubtitle\@empty\else\vspace{0.35em}
+          {\large\light{\color{atlGrey}\insertsubtitle}\par}\fi};
+    \shade[left color=atlMain,right color=atlSecond]
+      ([yshift=-0.5em]tt.south west) rectangle ++(2.4cm,0.08cm);
+    \node[anchor=north west,text width=0.6\paperwidth,align=flush left,inner sep=0pt]
+      at ([yshift=-1.4em]tt.south west) {%
+        {\normalsize\bfseries\color{atlText}\insertauthor\par}
+        \ifx\insertinstitute\@empty\else\vspace{0.15em}{\small\color{atlGrey}\insertinstitute\par}\fi
+        \vspace{0.15em}{\small\color{atlGrey}\ifx\atl@event\@empty\else\atl@event\ · \fi\insertdate\par}};
+    \node[anchor=south west,inner sep=0pt] at (0.055\paperwidth,\atl@tly)
+      {\atl@titlelogos};
+  \end{tikzpicture}}
+\newcommand{\atl@maketitle}{%
+  {\setbeamertemplate{background}{}%
+   \begin{frame}[plain]\usebeamertemplate{title page}\end{frame}}}
+\AtBeginDocument{\let\maketitle\atl@maketitle}
+
+% ---------------------------------------------------------------------
+%  Slide de section : \sectionslide[Module 2]{Titre}
+% ---------------------------------------------------------------------
+\newcommand{\sectionslide}[2][]{%
+  {\setbeamertemplate{background}{%
+     \begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+       \ifatl@rouge
+         \atl@waves{0.10\paperheight}{0.10\paperheight}{9}{0.9}
+       \else
+         \fill[atlLight] (0,0) rectangle (\paperwidth,\paperheight);
+         \atl@constellation{0.66\paperwidth}{0.18\paperheight}{1.05}{1}
+       \fi
+     \end{tikzpicture}}%
+   \begin{frame}[plain]
+     \begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+       \node[anchor=west,text width=0.6\paperwidth,align=flush left,inner sep=0pt]
+         at (0.055\paperwidth,0.55\paperheight)
+         {\ifx\relax#1\relax\else{\large\bfseries\color{atlAccent}#1\par}\vspace{0.4em}\fi
+          {\LARGE\bfseries\color{atlDark}#2\par}\vspace{0.6em}
+          \tikz\shade[left color=atlMain,right color=atlSecond](0,0)rectangle(2.4cm,0.08cm);};
+     \end{tikzpicture}
+   \end{frame}}}
+
+% ---------------------------------------------------------------------
+%  Éléments de contenu
+% ---------------------------------------------------------------------
+% Sous-titre coloré dans une slide (« Research gap », « Metrics »…)
+\newcommand{\heading}[1]{{\color{atlMain}\bfseries #1}\par\smallskip}
+% Message clé avec flèche
+\newcommand{\atl@arrow}{\raisebox{-0.12em}{\tikz{\fill[atlAccent,rounded corners=1.2pt](0,0)rectangle(0.95em,0.95em);
+  \draw[white,line width=1.1pt,-{Stealth[length=0.28em,width=0.4em]}](0.18em,0.475em)--(0.8em,0.475em);}}}
+\newcommand{\keypoint}[1]{\par\smallskip{\raggedright\noindent\atl@arrow\hspace{0.45em}#1\par}}
+% À retenir : filet coloré à gauche
+\newcommand{\takeaway}[1]{\par\medskip\noindent
+  \begin{tikzpicture}
+    \node[text width=0.9\textwidth,align=flush left,text=atlGrey,inner sep=0pt,inner xsep=0.8em] (t) {#1};
+    \draw[atlMain,line width=2pt] (t.north west) -- (t.south west);
+  \end{tikzpicture}\par}
+% Carte arrondie grise/teintée : \card[largeur]{texte}
+\newcommand{\card}[2][0.45\textwidth]{%
+  \tikz\node[fill=atlCard,rounded corners=6pt,text width=#1,align=center,
+    inner sep=7pt]{#2};}
+% Encadré à bordure colorée : \outlinebox[largeur]{texte}
+\newcommand{\outlinebox}[2][0.95\textwidth]{%
+  \tikz\node[draw=atlMain,line width=1pt,rounded corners=4pt,text width=#1,
+    align=flush left,inner sep=6pt]{#2};}
+% Chiffre clé : \metric{10 \%}{taux de clic}
+\newcommand{\metric}[3][0.26\textwidth]{%
+  \tikz\node[fill=atlCard,rounded corners=6pt,text width=#1,align=center,
+    inner sep=8pt]{{\fontsize{24}{26}\selectfont\bfseries\color{atlMain}#2}\\[0.35em]
+    {\small\color{atlGrey}#3}};}
+
+% Tableaux « transparents » : en-tête teinté, lignes alternées très légères
+\definecolor{atlRow}{named}{atlLight}
+\newcommand{\atelierTables}{\renewcommand{\arraystretch}{1.45}%
+  \arrayrulecolor{atlMain!45}\setlength{\arrayrulewidth}{0.6pt}%
+  \rowcolors{2}{atlLight!55}{white}}
+\newcommand{\headrow}{\rowcolor{atlLight}}
+\newcommand{\hd}[1]{\textcolor{atlDark}{\textbf{#1}}}
+
+% Workflow avec flèches
+%   \workflow{Étape 1, Étape 2, Étape 3}
+%   \workflow[step 2/.style=wfhl]{A, B, C}   (met en avant l'étape 2)
+\tikzset{
+  wf/.style={draw=atlMain,line width=0.9pt,rounded corners=5pt,fill=white,
+    text=atlText,font=\small,inner sep=6pt,align=center,minimum height=1cm,text width=2.1cm},
+  wfhl/.style={fill=atlMain,draw=atlMain,text=white,font=\small\bfseries},
+  wfacc/.style={fill=atlAccent!12,draw=atlAccent},
+  wfdim/.style={draw=atlMain!30,text=atlGrey!70},
+  wfarrow/.style={-{Stealth[length=6pt,width=5pt]},line width=1.1pt,draw=atlGrey!70},
+  wfnote/.style={font=\scriptsize,text=atlGrey,align=center},
+}
+\newcommand{\workflow}[2][]{%
+  \begin{tikzpicture}[node distance=7mm,#1]
+    \foreach \x [count=\i] in {#2}{
+      \ifnum\i=1 \node[wf,step \i/.try] (s\i) {\x};
+      \else\pgfmathtruncatemacro{\atl@p}{\i-1}
+        \node[wf,right=of s\atl@p,step \i/.try] (s\i) {\x};
+        \draw[wfarrow] (s\atl@p) -- (s\i);\fi}
+  \end{tikzpicture}}
+
+\endinput
